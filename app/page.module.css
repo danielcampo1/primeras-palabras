@@ -10,3 +10,9 @@
   outline-offset: 5px;
   outline: 10px solid green;
 }
+
+.grid {
+  min-height: 100vh;
+  display: grid;
+  place-items: center;
+}
