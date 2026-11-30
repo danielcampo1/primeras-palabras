@@ -7,5 +7,6 @@
 }
 
 .card:focus-visible {
+  outline-offset: 5px;
   outline: 10px solid green;
 }
