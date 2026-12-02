@@ -17,7 +17,7 @@ A bilingual Spanish/English "first words" app for Daniel's two young kids (about
 
 Because of job 2, see "How to work with Daniel" below. It matters as much as the code.
 
-## Current state (Nov 29, 2026)
+## Current state (Dec 2, 2026)
 
 - Done: app scaffolded and deployed to Vercel.
 - Done (Nov 18): two word cards on screen (🐕 Perro / Dog, 🐎 Caballo / Horse).
@@ -26,9 +26,9 @@ Because of job 2, see "How to work with Daniel" below. It matters as much as the
 - Concepts covered Nov 23: re-export (`export type { X } from`) vs import; React `key` is a prop name, the value comes from the data (`key={word.id}`, not a `key` field in the data); data model vs UI props; `tsc` prints nothing on success (`echo $?` → `0`).
 - Done (Nov 24, Task 6): `WordCard` is a native `<button>`. The inner elements are `<span style={{ display: "block" }}>`, because a button only allows phrasing content. The emoji has `aria-hidden="true"` and the Spanish word has `lang="es"`. A visually hidden comma (the `visuallyHidden: CSSProperties` const in `page.tsx`) gives the accessible name "Perro, Dog". We chose that over `aria-label` so `lang="es"` still applies. Verified in the DevTools Accessibility pane and with VoiceOver; Chrome + VoiceOver didn't switch to a Spanish voice (a screen reader/voice limitation, not markup). Merged via PR #4 with a one-line squash message. Old branches deleted.
 - Concepts covered Nov 24: why `<button>` beats `<div onClick>` (focus, Enter/Space, role); phrasing content; `aria-hidden` removes from the accessibility tree only; the 3 ways to hide (aria-hidden / visually hidden / display:none); reading "Type X is not assignable to type Y" (you gave X, it wants Y); literal widening (`"absolute"` → `string`) fixed by annotating `CSSProperties` (find the type by hovering the prop); `import type` is erased at build; `git branch -D` is needed after squash merges.
-- In progress (Nov 29, Task 7, branch `feature/grid-focus-outline`, pushed as WIP, no PR yet): step 1 of 4 done. The `<button>` styles moved from inline into `.card` in `app/page.module.css` (`className={styles.card}`); the `<span>` styles are still inline. Needed a config fix first: the Turbopack rule in `next.config.ts` was `"*.css"` with `as: "*.css"`, which matched `page.module.css` too and turned it into global CSS, so `styles` was `{}` and the buttons got no class. Narrowed the rule key to `"globals.css"` (separate commit). Verified: rendered HTML shows `class="page-module__…__card"`; `tsc` and lint pass.
-- Concepts covered Nov 29: `card` (type selector) vs `.card` (class selector); CSS Modules only export class selectors; Next types CSS Modules as `{ [key: string]: string }`, so TS can't catch a missing class; debugging "no error, wrong output" by checking the rendered HTML/`class` attribute, then `console.log(styles)`; Turbopack `rules` globs match on file name; `next.config.ts` changes need a dev server restart.
-- Next (Task 7, step 2): in `page.module.css`, add `.card:focus-visible` with a thick, high-contrast `outline` + `outline-offset`, and `position: relative` on `.card` so the absolutely positioned hidden comma stays inside its card. Done when Tab shows a clear outline on each card and a mouse click doesn't. Then step 3: move `<main>` styles into a `.grid` class (1 column on a phone, 2 wider; no horizontal scroll at iPhone width in DevTools device mode). Then step 4: `tsc` + lint, `git diff main`, PR, squash merge.
+- Done (Nov 29–Dec 2, Task 7): card and layout styles live in `app/page.module.css` (`.card`, `.card:focus-visible`, `.grid`); the `<span>` styles are still inline in `page.tsx`. Focus: `outline: 10px solid green` + `outline-offset: 5px` on `:focus-visible` (outline, not border, so nothing shifts; green passes 3:1 on light 5.1:1 and dark 3.9:1, purple failed dark at 2.1:1). `.card` has `position: relative` so the hidden comma anchors to its card. `.grid`: `min-height: 100vh`, 1 column by default, `@media (min-width: 600px)` → `1fr 1fr`, `gap: 30px`, `padding: 20px` (more than the outline's 15px reach, so it isn't clipped on phones). Also fixed `next.config.ts`: the Turbopack rule `"*.css"` (with `as: "*.css"`) matched `page.module.css` and turned it into global CSS, so `styles` was `{}`; narrowed it to `"globals.css"`. Verified with Tab, light/dark emulation, DevTools device mode (iPhone SE: 1 column, no horizontal scroll), and on Daniel's phone. Merged via PR #5 with a one-line squash message.
+- Concepts covered Nov 29–Dec 2: type selector (`card`) vs class selector (`.card`); CSS Modules only export class selectors and are typed `{ [key: string]: string }`, so TS can't catch a missing class; "no error, wrong output" → check rendered HTML, then `console.log(styles)`; Turbopack `rules` globs match file names; specificity before source order (convention: base state, then `:focus-visible`); `border` is part of the box and moves layout, `outline` sits on top, and `outline-offset` only affects outlines; shorthands reset only their own longhands (`outline` doesn't reset `outline-offset`); `position: static`/`relative`/`absolute` (relative = anchor for absolute children); WCAG 3:1 non-text contrast depends on luminance, not hue; CSS nesting from a misplaced brace (`.card { .grid {} }` means `.card .grid`); CSS comments don't nest; lengths need units (`600` → invalid media query, silently ignored); `grid-template-columns`: number of values = number of columns, `fr` = share of leftover space (`2fr` is still one column); DevTools only shows a media query's rules while it matches; `box-sizing: border-box` keeps padding inside `100vh`.
+- Next (Task 8): new branch, e.g. `feature/speak-spanish`. Tapping a card says the Spanish word with `speechSynthesis`: create a `SpeechSynthesisUtterance` with the `es` text and `lang = "es-MX"`, then `speechSynthesis.speak()`. Heads-up: `page.tsx` is a Server Component, and an `onClick` handler needs a Client Component (`"use client"`); decide whether to mark the file or move `WordCard` into its own file. Consider `speechSynthesis.cancel()` before speaking so rapid toddler taps don't queue up. Done when tapping (or Enter/Space on) each card says its Spanish word, on desktop and on the phone.
 
 ### Workflow habits now in use
 
@@ -46,7 +46,7 @@ Because of job 2, see "How to work with Daniel" below. It matters as much as the
 
 ### Cleanup backlog
 
-- Tailwind is still installed (`globals.css` import + `package.json`) even though the brief says no Tailwind. Remove it in a small dedicated task. Also remove the `turbopack.rules` entry in `next.config.ts` and the Tailwind classes in `layout.tsx` (`h-full`, `antialiased`, `min-h-full flex flex-col`).
+- Tailwind is still installed (`globals.css` import + `package.json`) even though the brief says no Tailwind. Remove it in a small dedicated task. Also remove the `turbopack.rules` entry in `next.config.ts` and the Tailwind classes in `layout.tsx` (`h-full`, `antialiased`, `min-h-full flex flex-col`). Tailwind's preflight is what sets `box-sizing: border-box`; `.grid` relies on it (`min-height: 100vh` + padding), so add `*, *::before, *::after { box-sizing: border-box; }` to `globals.css` when removing it.
 - `README.md` is still the create-next-app template.
 
 ### Roadmap (one task per block)
@@ -55,8 +55,8 @@ Because of job 2, see "How to work with Daniel" below. It matters as much as the
 
 5. ~~`app/words.ts` + render with `.map()`~~ ✅ Nov 23
 6. ~~Card is a `<button>` with an accessible name, `lang="es"` and the emoji `aria-hidden`~~ ✅ Nov 24
-7. Grid layout (1–2 per row on a phone) + visible focus outline ← in progress (step 1 of 4 done)
-8. Tap to say the Spanish word (`speechSynthesis`)
+7. ~~Grid layout (1–2 per row on a phone) + visible focus outline~~ ✅ Dec 2
+8. Tap to say the Spanish word (`speechSynthesis`) ← next
 9. Then English after a pause, with a "playing" highlight
 
 **Can slip to the following week:**
