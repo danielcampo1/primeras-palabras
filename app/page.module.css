@@ -16,10 +16,11 @@
   display: grid;
   grid-template-columns: 1fr;
   gap: 30px;
+  padding: 20px;
 }
 
 @media (min-width: 600px) {
   .grid {
-    grid-template-columns: 2fr;
+    grid-template-columns: 1fr 1fr;
   }
 }
