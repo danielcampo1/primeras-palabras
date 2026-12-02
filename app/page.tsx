@@ -1,5 +1,6 @@
 import { words } from "./words";
 import type { CSSProperties } from "react";
+import styles from "./page.module.css";
 
 type WordCardProps = {
   emoji: string;
@@ -9,13 +10,7 @@ type WordCardProps = {
 
 export default function Home() {
   return (
-    <main
-      style={{
-        minHeight: "100vh",
-        display: "grid",
-        placeItems: "center",
-      }}
-    >
+    <main className={styles.grid}>
       {words.map((word) => (
         <WordCard key={word.id} emoji={word.emoji} es={word.es} en={word.en} />
       ))}
@@ -37,14 +32,7 @@ const visuallyHidden: CSSProperties = {
 
 function WordCard({ emoji, es, en }: WordCardProps) {
   return (
-    <button
-      style={{
-        padding: "2rem 3rem",
-        border: "4px solid #333",
-        borderRadius: "24px",
-        textAlign: "center",
-      }}
-    >
+    <button className={styles.card}>
       <span style={{ fontSize: "8rem", display: "block" }} aria-hidden="true">
         {emoji}
       </span>

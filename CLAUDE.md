@@ -17,7 +17,7 @@ A bilingual Spanish/English "first words" app for Daniel's two young kids (about
 
 Because of job 2, see "How to work with Daniel" below. It matters as much as the code.
 
-## Current state (Nov 24, 2026)
+## Current state (Nov 29, 2026)
 
 - Done: app scaffolded and deployed to Vercel.
 - Done (Nov 18): two word cards on screen (🐕 Perro / Dog, 🐎 Caballo / Horse).
@@ -26,7 +26,9 @@ Because of job 2, see "How to work with Daniel" below. It matters as much as the
 - Concepts covered Nov 23: re-export (`export type { X } from`) vs import; React `key` is a prop name, the value comes from the data (`key={word.id}`, not a `key` field in the data); data model vs UI props; `tsc` prints nothing on success (`echo $?` → `0`).
 - Done (Nov 24, Task 6): `WordCard` is a native `<button>`. The inner elements are `<span style={{ display: "block" }}>`, because a button only allows phrasing content. The emoji has `aria-hidden="true"` and the Spanish word has `lang="es"`. A visually hidden comma (the `visuallyHidden: CSSProperties` const in `page.tsx`) gives the accessible name "Perro, Dog". We chose that over `aria-label` so `lang="es"` still applies. Verified in the DevTools Accessibility pane and with VoiceOver; Chrome + VoiceOver didn't switch to a Spanish voice (a screen reader/voice limitation, not markup). Merged via PR #4 with a one-line squash message. Old branches deleted.
 - Concepts covered Nov 24: why `<button>` beats `<div onClick>` (focus, Enter/Space, role); phrasing content; `aria-hidden` removes from the accessibility tree only; the 3 ways to hide (aria-hidden / visually hidden / display:none); reading "Type X is not assignable to type Y" (you gave X, it wants Y); literal widening (`"absolute"` → `string`) fixed by annotating `CSSProperties` (find the type by hovering the prop); `import type` is erased at build; `git branch -D` is needed after squash merges.
-- Next (Task 7): grid layout and a visible focus outline. Move the card styles into a CSS Module (`app/page.module.css`), because inline styles can't do `:focus-visible`. Make `<main>` a grid with 1 card per row on a phone and 2 on wider screens. Give the button a thick, high-contrast `:focus-visible` outline and `position: relative`, so the absolutely positioned hidden comma stays inside its card. Done when Tab shows a clear outline on each card, and DevTools device mode (iPhone width) shows 1–2 cards per row with no horizontal scroll.
+- In progress (Nov 29, Task 7, branch `feature/grid-focus-outline`, pushed as WIP, no PR yet): step 1 of 4 done. The `<button>` styles moved from inline into `.card` in `app/page.module.css` (`className={styles.card}`); the `<span>` styles are still inline. Needed a config fix first: the Turbopack rule in `next.config.ts` was `"*.css"` with `as: "*.css"`, which matched `page.module.css` too and turned it into global CSS, so `styles` was `{}` and the buttons got no class. Narrowed the rule key to `"globals.css"` (separate commit). Verified: rendered HTML shows `class="page-module__…__card"`; `tsc` and lint pass.
+- Concepts covered Nov 29: `card` (type selector) vs `.card` (class selector); CSS Modules only export class selectors; Next types CSS Modules as `{ [key: string]: string }`, so TS can't catch a missing class; debugging "no error, wrong output" by checking the rendered HTML/`class` attribute, then `console.log(styles)`; Turbopack `rules` globs match on file name; `next.config.ts` changes need a dev server restart.
+- Next (Task 7, step 2): in `page.module.css`, add `.card:focus-visible` with a thick, high-contrast `outline` + `outline-offset`, and `position: relative` on `.card` so the absolutely positioned hidden comma stays inside its card. Done when Tab shows a clear outline on each card and a mouse click doesn't. Then step 3: move `<main>` styles into a `.grid` class (1 column on a phone, 2 wider; no horizontal scroll at iPhone width in DevTools device mode). Then step 4: `tsc` + lint, `git diff main`, PR, squash merge.
 
 ### Workflow habits now in use
 
@@ -44,7 +46,7 @@ Because of job 2, see "How to work with Daniel" below. It matters as much as the
 
 ### Cleanup backlog
 
-- Tailwind is still installed (`globals.css` import + `package.json`) even though the brief says no Tailwind. Remove it in a small dedicated task.
+- Tailwind is still installed (`globals.css` import + `package.json`) even though the brief says no Tailwind. Remove it in a small dedicated task. Also remove the `turbopack.rules` entry in `next.config.ts` and the Tailwind classes in `layout.tsx` (`h-full`, `antialiased`, `min-h-full flex flex-col`).
 - `README.md` is still the create-next-app template.
 
 ### Roadmap (one task per block)
@@ -53,7 +55,7 @@ Because of job 2, see "How to work with Daniel" below. It matters as much as the
 
 5. ~~`app/words.ts` + render with `.map()`~~ ✅ Nov 23
 6. ~~Card is a `<button>` with an accessible name, `lang="es"` and the emoji `aria-hidden`~~ ✅ Nov 24
-7. Grid layout (1–2 per row on a phone) + visible focus outline ← next
+7. Grid layout (1–2 per row on a phone) + visible focus outline ← in progress (step 1 of 4 done)
 8. Tap to say the Spanish word (`speechSynthesis`)
 9. Then English after a pause, with a "playing" highlight
 
@@ -134,4 +136,5 @@ Accounts, a backend or database, analytics or tracking, quizzes and scores, paid
 
 - **"Make sure your test can fail."** Testing a TypeScript prop with `es="5"` passed because `"5"` is a string. `es={5}` (a number) correctly failed.
 - **"Change something obvious and see what moves."** Used this to find which of two identical cards came from the new component.
+- **"No error, wrong output: check what actually rendered."** CSS Module styles didn't apply; the button had no `class` attribute, which traced back to a Turbopack rule (`"*.css"`) that matched more files than intended and treated the module as global CSS. Fixed by narrowing it to `globals.css`.
 - **Squash vs. regular merge:** chose squash so every commit on `main` works and `git bisect` stays useful.
