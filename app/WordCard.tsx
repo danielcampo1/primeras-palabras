@@ -23,7 +23,10 @@ const visuallyHidden: CSSProperties = {
 
 export default function WordCard({ emoji, es, en }: WordCardProps) {
   return (
-    <button className={styles.card}>
+    <button
+      className={styles.card}
+      onClick={() => console.log(`The word "${es}" means "${en}" in English.`)}
+    >
       <span style={{ fontSize: "8rem", display: "block" }} aria-hidden="true">
         {emoji}
       </span>
