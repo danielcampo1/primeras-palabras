@@ -21,11 +21,36 @@ const visuallyHidden: CSSProperties = {
   border: 0,
 };
 
+function speakText(text: string): void {
+  if (!("speechSynthesis" in window)) {
+    console.error("Speech synthesis is not supported in this browser.");
+    return;
+  }
+  window.speechSynthesis.cancel(); // Cancel any ongoing speech
+
+  const utterance: SpeechSynthesisUtterance = new SpeechSynthesisUtterance(
+    text,
+  );
+  utterance.lang = "es-MX";
+
+  //event listeners for debugging
+  utterance.onstart = () => console.log("Speech started");
+  utterance.onend = () => console.log("Speech finished");
+  utterance.onerror = (event: SpeechSynthesisErrorEvent) => {
+    console.error("Speech synthesis error:", event.error);
+  };
+
+  window.speechSynthesis.speak(utterance);
+}
+
 export default function WordCard({ emoji, es, en }: WordCardProps) {
   return (
     <button
       className={styles.card}
-      onClick={() => console.log(`The word "${es}" means "${en}" in English.`)}
+      onClick={() => {
+        console.log(`The word "${es}" means "${en}" in English.`);
+        speakText(es);
+      }}
     >
       <span style={{ fontSize: "8rem", display: "block" }} aria-hidden="true">
         {emoji}
