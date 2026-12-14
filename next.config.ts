@@ -6,6 +6,7 @@ const nextConfig: NextConfig = {
     agentFeedback: true,
   },
   cacheComponents: true,
+  allowedDevOrigins: ["192.168.1.10"],
   partialPrefetching: true,
   turbopack: {
     rules: {

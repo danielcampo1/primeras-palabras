@@ -48,6 +48,7 @@ Because of job 2, see "How to work with Daniel" below. It matters as much as the
 
 - Tailwind is still installed (`globals.css` import + `package.json`) even though the brief says no Tailwind. Remove it in a small dedicated task. Also remove the `turbopack.rules` entry in `next.config.ts` and the Tailwind classes in `layout.tsx` (`h-full`, `antialiased`, `min-h-full flex flex-col`). Tailwind's preflight is what sets `box-sizing: border-box`; `.grid` relies on it (`min-height: 100vh` + padding), so add `*, *::before, *::after { box-sizing: border-box; }` to `globals.css` when removing it.
 - `README.md` is still the create-next-app template.
+- `WordCard.tsx` imports `page.module.css`, so the component depends on the page's stylesheet. Move `.card` and `.card:focus-visible` into a matching `app/WordCard.module.css`; `.grid` stays in `page.module.css`.
 
 ### Roadmap (one task per block)
 
