@@ -21,26 +21,43 @@ const visuallyHidden: CSSProperties = {
   border: 0,
 };
 
-function speakText(text: string): void {
+function handleSpeechError(event: SpeechSynthesisErrorEvent): void {
+  if (event.error === "interrupted" || event.error === "canceled") {
+    return;
+  }
+  console.error("Speech synthesis error:", event.error);
+}
+
+function speakWord(es: string, en: string): void {
   if (!("speechSynthesis" in window)) {
     console.error("Speech synthesis is not supported in this browser.");
     return;
   }
   window.speechSynthesis.cancel();
 
-  const utterance = new SpeechSynthesisUtterance(text);
-  utterance.lang = "es-MX";
+  const spanish = new SpeechSynthesisUtterance(es);
+  // adjusted rate and pitch for better tone for toddler
+  spanish.rate = 0.9;
+  spanish.pitch = 1.2;
+  spanish.lang = "es-MX";
 
-  utterance.onerror = (event) => {
-    console.error("Speech synthesis error:", event.error);
-  };
+  const english = new SpeechSynthesisUtterance(en);
+  // adjusted rate and pitch for better tone for toddler
+  english.rate = 0.9;
+  english.pitch = 1.2;
+  english.lang = "en-US";
 
-  window.speechSynthesis.speak(utterance);
+  spanish.onerror = handleSpeechError;
+
+  english.onerror = handleSpeechError;
+
+  window.speechSynthesis.speak(spanish);
+  window.speechSynthesis.speak(english);
 }
 
 export default function WordCard({ emoji, es, en }: WordCardProps) {
   return (
-    <button className={styles.card} onClick={() => speakText(es)}>
+    <button className={styles.card} onClick={() => speakWord(es, en)}>
       <span style={{ fontSize: "8rem", display: "block" }} aria-hidden="true">
         {emoji}
       </span>
