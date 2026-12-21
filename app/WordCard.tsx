@@ -1,6 +1,6 @@
 "use client";
 
-import type { CSSProperties } from "react";
+import { useState, type CSSProperties } from "react";
 import styles from "./page.module.css";
 
 type WordCardProps = {
@@ -56,8 +56,15 @@ function speakWord(es: string, en: string): void {
 }
 
 export default function WordCard({ emoji, es, en }: WordCardProps) {
+  const [isPlaying, setIsPlaying] = useState(false);
   return (
-    <button className={styles.card} onClick={() => speakWord(es, en)}>
+    <button
+      className={styles.card + (isPlaying ? ` ${styles.playing}` : "")}
+      onClick={() => {
+        speakWord(es, en);
+        setIsPlaying(true);
+      }}
+    >
       <span style={{ fontSize: "8rem", display: "block" }} aria-hidden="true">
         {emoji}
       </span>
