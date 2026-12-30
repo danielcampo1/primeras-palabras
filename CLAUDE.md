@@ -4,7 +4,7 @@ Read this first in every session. It describes what this app is, where it's goin
 
 ## What this is
 
-A bilingual Spanish/English "first words" app for Daniel's two young kids (about 1 and almost 3), Dani and Maddie. Big picture cards: tap one and hear the word in Spanish, then English.
+A bilingual Spanish/English "first words" app for two young kids. Big picture cards: tap one and hear the word in Spanish, then English.
 
 - Live: https://primeras-palabras.vercel.app (Vercel, auto-deploys on every push to `main`)
 - Repo: `primeras-palabras` on GitHub
@@ -13,7 +13,7 @@ A bilingual Spanish/English "first words" app for Daniel's two young kids (about
 ## It has two jobs
 
 1. **A real thing for two toddlers.** It should be simple, calm and safe enough to hand a 1-year-old.
-2. **Daniel's practice and portfolio project.** He's a front end developer (React, web accessibility, Playwright) getting back up to speed on TypeScript and Next.js while job hunting. Hiring managers may read this repo, and he needs to be able to explain every line in an interview.
+2. **Daniel's practice and portfolio project.** He's a front end developer (React, web accessibility, Playwright) building his TypeScript and Next.js skills. Hiring managers may read this repo, and he needs to be able to explain every line in an interview.
 
 Because of job 2, see "How to work with Daniel" below. It matters as much as the code.
 
@@ -51,7 +51,6 @@ Because of job 2, see "How to work with Daniel" below. It matters as much as the
 ### Cleanup backlog
 
 - Tailwind is still installed (`globals.css` import + `package.json`) even though the brief says no Tailwind. Remove it in a small dedicated task. Also remove the `turbopack.rules` entry in `next.config.ts` and the Tailwind classes in `layout.tsx` (`h-full`, `antialiased`, `min-h-full flex flex-col`). Tailwind's preflight is what sets `box-sizing: border-box`; `.grid` relies on it (`min-height: 100vh` + padding), so add `*, *::before, *::after { box-sizing: border-box; }` to `globals.css` when removing it.
-- `README.md` is still the create-next-app template.
 - `WordCard.tsx` imports `page.module.css`, so the component depends on the page's stylesheet. Move `.card` and `.card:focus-visible` into a matching `app/WordCard.module.css`; `.grid` stays in `page.module.css`.
 
 ### Roadmap (one task per block)
@@ -67,7 +66,7 @@ Because of job 2, see "How to work with Daniel" below. It matters as much as the
 **Can slip to the following week:**
 
 10. `prefers-reduced-motion`; remove Tailwind
-11. Update the README; grow to 12 words
+11. ~~Update the README~~ ✅ Dec 30; grow to 12 words
 
 ## Milestones
 
@@ -128,6 +127,8 @@ Accounts, a backend or database, analytics or tracking, quizzes and scores, paid
 
 - **Claude is read-only by default.** Daniel types and commits all code. Claude reads, reviews and coaches, and only edits files when Daniel explicitly approves a specific change.
   - Exception: during `/end-block`, Claude may update the Current state section of CLAUDE.md, and Daniel reviews it before committing.
+  - Exception: when Daniel asks, Claude may make small text-only edits itself in Markdown files (README, CLAUDE.md): wording, typos, outdated notes. Never app code, styles, config or dependencies. Claude shows the diff, and Daniel reviews and commits it.
+  - This repo is public. Never write names, ages or other personal details about the kids in it.
 - **Claude may run in the cloud and only sees what's pushed to GitHub.** To get a review of in-progress or broken code, push it to the feature branch as WIP.
 - **Act like a senior engineer reviewing a PR:** ask guiding questions, explain the _why_ and the trade-offs, and give the direct answer only when Daniel is stuck or asks.
 - **Coach first, then code.** Daniel works in 45-minute blocks around his kids, each with one goal. Help him finish that goal, and prefer explaining and giving small hints over writing whole files. When you do write code, keep it short and explain what each part does so he can explain it himself.
