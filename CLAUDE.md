@@ -72,11 +72,11 @@ Because of job 2, see "How to work with Daniel" below. It matters as much as the
 
 ## Milestones
 
-| By         | Goal                                                                                                        |
-| ---------- | ----------------------------------------------------------------------------------------------------------- |
-| Sat Dec 6  | Both languages working; tap a card to hear Spanish then English; fully usable by keyboard and screen reader |
-| Sun Dec 20 | Playwright + axe-core tests passing in GitHub Actions on every push                                         |
-| Thu Dec 24 | v1: 12 cards, in the kids' hands on a phone                                                                 |
+| By         | Goal                                                                                       |
+| ---------- | ------------------------------------------------------------------------------------------ |
+| Sun Jan 10 | "Playing" highlight merged (Task 9 part 2); fully usable by keyboard and screen reader      |
+| Sun Jan 17 | v1: 12 cards, in the kids' hands on a phone                                                |
+| Sun Jan 31 | Playwright + axe-core tests passing in GitHub Actions on every push                        |
 
 ## What v1 looks like
 
