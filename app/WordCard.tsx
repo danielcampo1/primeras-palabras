@@ -28,7 +28,12 @@ function handleSpeechError(event: SpeechSynthesisErrorEvent): void {
   console.error("Speech synthesis error:", event.error);
 }
 
-function speakWord(es: string, en: string): void {
+function speakWord(
+  es: string,
+  en: string,
+  onStart: () => void,
+  onDone: () => void,
+): void {
   if (!("speechSynthesis" in window)) {
     console.error("Speech synthesis is not supported in this browser.");
     return;
@@ -47,9 +52,17 @@ function speakWord(es: string, en: string): void {
   english.pitch = 1.2;
   english.lang = "en-US";
 
-  spanish.onerror = handleSpeechError;
+  spanish.onerror = (event) => {
+    handleSpeechError(event);
+    onDone();
+  };
+  english.onerror = (event) => {
+    handleSpeechError(event);
+    onDone();
+  };
 
-  english.onerror = handleSpeechError;
+  spanish.onstart = onStart;
+  english.onend = onDone;
 
   window.speechSynthesis.speak(spanish);
   window.speechSynthesis.speak(english);
@@ -61,8 +74,12 @@ export default function WordCard({ emoji, es, en }: WordCardProps) {
     <button
       className={styles.card + (isPlaying ? ` ${styles.playing}` : "")}
       onClick={() => {
-        speakWord(es, en);
-        setIsPlaying(true);
+        speakWord(
+          es,
+          en,
+          () => setIsPlaying(true),
+          () => setIsPlaying(false),
+        );
       }}
     >
       <span style={{ fontSize: "8rem", display: "block" }} aria-hidden="true">
